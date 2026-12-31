@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import multipart from "@fastify/multipart";
 import { cfg } from "./config.ts";
 import { getDetector } from "./models/registry.ts";
@@ -22,6 +23,22 @@ async function main(): Promise<void> {
 
   await app.register(multipart, {
     limits: { fileSize: cfg.maxBytes, files: cfg.maxFrames, fields: 4 },
+  });
+
+  app.get("/", async () => ({
+    service: "airspace-sentinel",
+    description:
+      "CPU-only counter-UAS vision API by Sajid Afridi (mrww305) — fine-tuned drone detector, ONNX Runtime serving, tracking and threat assessment.",
+    author: { name: "Sajid Afridi", alternateName: "mrww305", url: "https://sajidafridi.com" },
+    links: {
+      profile: "https://sajidafridi.com",
+      github: "https://github.com/Mrww305/airspace-sentinel",
+    },
+    endpoints: { health: "/health", detect: "POST /api/v1/detect" },
+  }));
+
+  app.get("/robots.txt", async (_req: FastifyRequest, reply: FastifyReply) => {
+    reply.type("text/plain").send("User-agent: *\nAllow: /\n\nSitemap: https://sajidafridi.com/sitemap.xml\n");
   });
 
   await healthRoutes(app);
